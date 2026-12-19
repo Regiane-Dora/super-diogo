@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bora de Doralice • Bora com a Dora!</title>
+  <link rel="stylesheet" href="estilo.css" />
+</head>
+<body>
+  <div class="celular">
+    <div class="splash" id="splash">
+      <button class="btn-iniciar" onclick="iniciarApp()">Bora com a Dora! 🚀</button>
+    </div>
+
+    <div class="radar-overlay" id="radarBusca">
+      <div class="radar-circulo" id="radarIcone">🚗</div>
+      <h2 id="radarTitulo" style="color:#f5d0fe; margin-bottom:8px;">Buscando motorista parceiro...</h2>
+      <p id="radarSub" style="font-size:13px; color:#c4b5fd; margin-bottom:14px;">Localizando veículos próximos em tempo real...</p>
+      <div id="radarCarrosAoVivo" style="width:100%; max-width:320px; text-align:left; margin-bottom:18px;"></div>
+      <button class="btn-cancelar" style="max-width:240px; border-color:#f87171; color:#fca5a5;" onclick="cancelarDuranteBusca()">✖ Cancelar Busca</button>
+    </div>
+    <div class="modal-pix" id="modalPix">
+      <div class="pix-box">
+        <h3 id="pixTitulo" style="color:#f5d0fe; font-size:16px;">💠 Pagamento via QR Code Pix</h3>
+        <p id="pixValorTexto" style="font-size:22px; font-weight:800; color:#4ade80; margin-top:4px;">R$ 0,00</p>
+        <div class="qr-moldura">
+          <img id="qrImagem" src="" alt="QR Code Pix" width="160" height="160" />
+        </div>
+        <div class="pix-copia" id="pixCodigoCopia"></div>
+        <button class="btn-roxo" onclick="copiarPix()" style="padding:10px; font-size:13px;">📋 Copiar Código Pix</button>
+        <button class="btn-verde" onclick="confirmarPagamentoPix()">✅ Confirmar Pagamento Agora</button>
+        <button class="btn-cancelar" onclick="fecharModalPix()">Cancelar</button>
+      </div>
+    </div>
+
+    <div class="topo">
+      <div>
+        <h1>Bora de Doralice</h1>
+        <small id="clienteLogadoTopo">Passageiro: Regiane</small>
+      </div>
+      <div class="pill-saldo" onclick="abrirPixRecarga()">💜 <span id="saldoTopo">R$ 50,00</span> +</div>
+    </div>
+
+    <div class="folha ativa" id="folha-pedir">
+      <div class="card" id="cardCorridaAtiva" style="display:none; border:2px solid #4ade80; background:#190f36;">
+        <div id="statusCorridaTexto" class="verde" style="font-size:14px; margin-bottom:6px;">🎉 Motorista aceitou sua corrida!</div>
+        <div id="detalhesCorridaAtiva" style="font-size:12px; line-height:1.6; color:#f3e8ff;"></div>
+        <div id="tempoChegadaBox" style="background:#2e1065; padding:8px 10px; border-radius:10px; margin:8px 0; font-size:13px; font-weight:bold; color:#fde047;"></div>
+        <button class="btn-cancelar" style="border-color:#ef4444; color:#fca5a5; font-weight:bold;" onclick="cancelarCorridaAtiva()">✖ Cancelar Corrida</button>
+      </div>
+      <div class="mapa-sp">
+        <div style="display:flex; justify-content:space-between; color:#e9d5ff; font-weight:bold; margin-bottom:6px;">
+          <span>🗺️ Mapa ao Vivo • Brasil</span>
+          <span class="verde" id="qtdOnlineTexto">● 4 veículos rodando</span>
+        </div>
+        <div class="mapa-visual" id="mapaVisualBox">
+          <div class="rua-h" style="top: 32px;"></div>
+          <div class="rua-h" style="top: 108px;"></div>
+          <div class="rua-v" style="left: 26%;"></div>
+          <div class="rua-v" style="left: 72%;"></div>
+          <div class="pino-passageiro">📍</div>
+          <div class="veiculo-movel" id="carroAnim1" style="top: 24px; left: 10%;">🚗</div>
+          <div class="veiculo-movel" id="carroAnim2" style="top: 100px; left: 78%;">🚗</div>
+          <div class="veiculo-movel" id="motoAnim1" style="top: 60px; left: 24%;">🏍️</div>
+          <div class="veiculo-movel" id="motoAnim2" style="top: 15px; left: 70%;">🏍️</div>
+        </div>
+        <div id="radarListaCarros"></div>
+      </div>
+
+      <div class="card">
+        <h3>1. Escolha a Modalidade</h3>
+        <div class="grid-3">
+          <button class="btn-cat ativo" onclick="mudarCategoria(this, 'carro')">🚗 Carro</button>
+          <button class="btn-cat" onclick="mudarCategoria(this, 'moto')">🏍️ Moto</button>
+          <button class="btn-cat" onclick="mudarCategoria(this, 'entrega')">📦 Entrega</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>2. Trajeto e Método de Pagamento</h3>
+        <input type="text" id="origem" value="" onchange="simularRota()" placeholder="Ponto de partida (Ex: Rua, Bairro, Cidade)" />
+        <input type="text" id="destino" value="" onchange="simularRota()" placeholder="Para onde vamos? (Ex: Rua, Bairro, Cidade)" />
+        <div class="resumo-rota" id="boxEstimativa">Digite a partida e o destino para calcular...</div>
+
+        <div style="font-size:12px; color:#d8b4fe; margin-bottom:5px;">Forma de pagamento:</div>
+        <div class="pag-grid">
+          <button class="pag-btn ativo" onclick="selecionarPagamento(this, 'carteira')">💜 Carteira</button>
+          <button class="pag-btn" onclick="selecionarPagamento(this, 'pix')">💠 QR Pix</button>
+          <button class="pag-btn" onclick="selecionarPagamento(this, 'cartao')">💳 Cartão</button>
+        </div>
+        <button class="btn-roxo" onclick="iniciarPedido()">Chamar Agora 🚀</button>
+      </div>
+    </div>
+    <div class="folha" id="folha-clientes">
+      <div class="card">
+        <h3>🙋 Cadastrar Novo Passageiro</h3>
+        <input type="text" id="cadCliNome" placeholder="Nome completo do passageiro" />
+        <input type="text" id="cadCliTel" placeholder="WhatsApp (Ex: 11 99999-9999)" />
+        <label style="font-size:12px; color:#e9d5ff; display:block; margin-bottom:5px;">
+          💜 Depósito inicial na Carteira Dora (R$):
+        </label>
+        <input type="number" id="cadCliSaldo" value="0" min="0" placeholder="Digite 0 para começar sem saldo ou ex: 30" />
+        <label style="font-size:12px; color:#e9d5ff; display:block; margin-bottom:5px;">
+          💳 Forma de pagamento do depósito inicial:
+        </label>
+        <select id="cadCliPagamento">
+          <option value="sem_deposito">Não depositar agora (Começar com R$ 0,00)</option>
+          <option value="pix">💠 Depositar agora via QR Code Pix</option>
+          <option value="cartao">💳 Depositar agora via Cartão</option>
+        </select>
+        <button class="btn-roxo" onclick="cadastrarCliente()">Salvar Passageiro e Entrar</button>
+      </div>
+
+      <div class="card">
+        <h3>💜 Carteira Dora • Recarga Rápida</h3>
+        <button class="btn-roxo" style="background:#3b0764;border:1px solid #a855f7;" onclick="abrirPixRecarga()">💠 Recarregar + R$ 20,00 via QR Code Pix</button>
+      </div>
+
+      <div class="card">
+        <h3>👥 Passageiros Cadastrados (Clique para trocar)</h3>
+        <div id="listaClientes"></div>
+      </div>
+    </div>
+    <div class="folha" id="folha-motoristas">
+      <div class="card">
+        <h3>💰 Parceiro Ativo: <span id="nomeMotoristaAtivo">Carlos Silva</span></h3>
+        <div style="font-size:24px;" class="verde" id="ganhosParceiroTexto">R$ 0,00</div>
+        <small style="color:#c4b5fd;">90% limpos por corrida • Zero mensalidade</small>
+      </div>
+
+      <div class="card">
+        <h3>📡 Chamados Recebidos (Digite o código de 4 dígitos)</h3>
+        <div id="listaParceiro" style="font-size:12px; color:#d8b4fe;">Aguardando chamados...</div>
+      </div>
+
+      <div class="card">
+        <h3>🚘 Cadastrar Novo Motorista / Motoboy</h3>
+        <input type="text" id="cadMotNome" placeholder="Nome do Motorista ou Motoboy" />
+        <input type="text" id="cadMotTel" placeholder="WhatsApp" />
+        <select id="cadMotCat">
+          <option value="carro">🚗 Carro (Passageiros)</option>
+          <option value="moto">🏍️ Moto (Passageiros e Entregas)</option>
+        </select>
+        <input type="text" id="cadMotVeiculo" placeholder="Modelo e Cor (Ex: HB20 Prata)" />
+        <input type="text" id="cadMotPlaca" placeholder="Placa (Ex: ABC-1D23)" />
+        <input type="text" id="cadMotPix" placeholder="Chave Pix para receber os 90%" />
+        <button class="btn-verde" onclick="cadastrarMotorista()">Cadastrar Parceiro (90%)</button>
+      </div>
+    </div>
+
+    <div class="folha" id="folha-admin">
+      <div class="card">
+        <h3>👑 Caixa Doralice (10% Líquido)</h3>
+        <div style="font-size:26px;" class="roxo" id="caixaAdminTexto">R$ 0,00</div>
+        <small style="color:#c4b5fd;" id="resumoRedeAdmin">0 clientes • 0 motoristas</small>
+      </div>
+      <div class="card">
+        <h3>📊 Histórico de Corridas & Entregas</h3>
+        <div id="listaAdmin" style="font-size:12px; color:#e9d5ff;">Nenhuma corrida registrada.</div>
+      </div>
+    </div>
+
+    <div class="nav-4">
+      <button class="nav-btn ativo" onclick="trocarFolha('pedir', this)">🚀 Pedir</button>
+      <button class="nav-btn" onclick="trocarFolha('clientes', this)">🙋 Clientes</button>
+      <button class="nav-btn" onclick="trocarFolha('motoristas', this)">🚗 Motoristas</button>
+      <button class="nav-btn" onclick="trocarFolha('admin', this)">👑 Admin</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
+
+
